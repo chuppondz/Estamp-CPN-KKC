@@ -2,12 +2,8 @@ import { useState } from 'react'
 import ShopPicker from './ShopPicker.jsx'
 import DatePicker from './DatePicker.jsx'
 import TimePicker from './TimePicker.jsx'
-import { CASH_REASONS } from '../lib/constants.js'
 import { newId } from '../lib/storage.js'
-import { baht, nowTime, todayStr } from '../lib/format.js'
-
-/** keep only digits and one decimal point (commas typed by users are dropped) */
-const numText = (v) => v.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1')
+import { baht, nowTime, numText, todayStr } from '../lib/format.js'
 
 const emptyReceipt = () => ({ id: newId(), shop: '', amount: '' })
 const emptyCase = () => ({
@@ -16,9 +12,6 @@ const emptyCase = () => ({
   time: nowTime(),
   plate: '',
   receipts: [emptyReceipt()],
-  cashAmount: '',
-  cashReason: '',
-  cashReasonNote: '',
   the1: { enabled: false, memberId: '', name: '', phone: '', hours: '' },
   note: '',
   staff: '',
@@ -34,7 +27,6 @@ export default function CaseForm({ shops, staffList = [], onAddStaff, initial, o
   const setThe1 = (patch) => set({ the1: { ...c.the1, ...patch } })
 
   const total = c.receipts.reduce((s, r) => s + (Number(r.amount) || 0), 0)
-  const hasCash = Number(c.cashAmount) > 0
 
   const validate = () => {
     const e = {}
@@ -43,8 +35,6 @@ export default function CaseForm({ shops, staffList = [], onAddStaff, initial, o
       if (!r.shop) e[`shop-${r.id}`] = true
       if (!(Number(r.amount) > 0)) e[`amount-${r.id}`] = true
     })
-    if (hasCash && !c.cashReason) e.cashReason = true
-    if (hasCash && c.cashReason === 'อื่นๆ' && !c.cashReasonNote.trim()) e.cashReasonNote = true
     if (c.the1.enabled && !c.the1.memberId.trim()) e.the1Id = true
     if (c.the1.enabled && !(Number(c.the1.hours) > 0)) e.the1Hours = true
     setErrors(e)
@@ -57,9 +47,6 @@ export default function CaseForm({ shops, staffList = [], onAddStaff, initial, o
     const clean = {
       ...c,
       receipts: c.receipts.map((r) => ({ ...r, amount: Number(r.amount) })),
-      cashAmount: hasCash ? Number(c.cashAmount) : '',
-      cashReason: hasCash ? c.cashReason : '',
-      cashReasonNote: hasCash && c.cashReason === 'อื่นๆ' ? c.cashReasonNote.trim() : '',
       the1: c.the1.enabled ? { ...c.the1, hours: Number(c.the1.hours) } : { enabled: false },
       createdAt: c.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -150,31 +137,6 @@ export default function CaseForm({ shops, staffList = [], onAddStaff, initial, o
           </tfoot>
         </table>
         <p className="muted small">จำนวนใบเสร็จในเคสนี้: {c.receipts.length} ใบ</p>
-      </fieldset>
-
-      <fieldset>
-        <legend>ชำระค่าที่จอดรถด้วยเงินสด</legend>
-        <div className="grid3">
-          <label>
-            จำนวนเงินที่ชำระเงินสด (บาท)
-            <input type="text" inputMode="decimal" value={c.cashAmount} onChange={(e) => set({ cashAmount: numText(e.target.value) })} placeholder="เว้นว่างถ้าไม่มี" className="num" />
-          </label>
-          <label className="span2">
-            เหตุผลที่ชำระด้วยเงินสด
-            <select value={c.cashReason} disabled={!hasCash} onChange={(e) => set({ cashReason: e.target.value })} className={errors.cashReason ? 'invalid' : ''}>
-              <option value="">— เลือกเหตุผล —</option>
-              {CASH_REASONS.map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-        {hasCash && c.cashReason === 'อื่นๆ' && (
-          <label>
-            ระบุเหตุผล
-            <input value={c.cashReasonNote} onChange={(e) => set({ cashReasonNote: e.target.value })} className={errors.cashReasonNote ? 'invalid' : ''} />
-          </label>
-        )}
       </fieldset>
 
       <fieldset>

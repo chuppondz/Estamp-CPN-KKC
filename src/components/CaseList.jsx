@@ -45,7 +45,6 @@ export default function CaseList({ cases, shops, staffList, onAddStaff, onUpdate
                 <th>ร้านค้า</th>
                 <th className="num">ใบเสร็จ</th>
                 <th className="num">ยอดรวม</th>
-                <th className="num">เงินสด</th>
                 <th>The1 Excl.</th>
                 <th>ผู้บันทึก</th>
                 <th></th>
@@ -60,9 +59,6 @@ export default function CaseList({ cases, shops, staffList, onAddStaff, onUpdate
                   <td className="shops">{[...new Set(c.receipts.map((r) => r.shop))].join(', ')}</td>
                   <td className="num">{c.receipts.length}</td>
                   <td className="num">{baht(c.receipts.reduce((s, r) => s + r.amount, 0))}</td>
-                  <td className="num" title={c.cashReason === 'อื่นๆ' ? c.cashReasonNote : c.cashReason}>
-                    {c.cashAmount ? baht(c.cashAmount) : '-'}
-                  </td>
                   <td>{c.the1?.enabled ? `+${c.the1.hours} ชม.` : ''}</td>
                   <td>{c.staff}</td>
                   <td className="nowrap">

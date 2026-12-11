@@ -14,7 +14,7 @@ function Kpi({ label, value, sub }) {
   )
 }
 
-export default function Dashboard({ cases }) {
+export default function Dashboard({ cases, cash }) {
   const [mode, setMode] = useState('day')
   const [day, setDay] = useState(todayStr())
   const [month, setMonth] = useState(monthStr())
@@ -26,8 +26,9 @@ export default function Dashboard({ cases }) {
   const period = useMemo(() => periodOf(mode, mode === 'day' ? day : mode === 'month' ? month : range), [mode, day, month, range])
 
   const selected = useMemo(() => filterCases(cases, period), [cases, period])
-  const s = useMemo(() => summarize(selected), [selected])
-  const daily = useMemo(() => (mode !== 'day' ? dailyBreakdown(selected, period).filter((d) => d.caseCount) : []), [selected, mode, period])
+  const selectedCash = useMemo(() => filterCases(cash, period), [cash, period])
+  const s = useMemo(() => summarize(selected, selectedCash), [selected, selectedCash])
+  const daily = useMemo(() => (mode !== 'day' ? dailyBreakdown(selected, selectedCash, period).filter((d) => d.caseCount || d.cashCount) : []), [selected, selectedCash, mode, period])
   const title =
     mode === 'day' ? `สรุปวันที่ ${thDate(day)}` : mode === 'month' ? `สรุปเดือน ${thMonth(month)}` : `สรุป ${thDate(period.from)} – ${thDate(period.to)}`
   const maxTop = s.top5[0]?.receipts || 1
@@ -56,7 +57,7 @@ export default function Dashboard({ cases }) {
           </div>
         )}
         <h2 className="grow">{title}</h2>
-        <button className="primary" onClick={() => exportReport(selected, mode, period)}>
+        <button className="primary" onClick={() => exportReport(selected, selectedCash, mode, period)}>
           ⬇ Export Excel
         </button>
       </div>
@@ -65,7 +66,7 @@ export default function Dashboard({ cases }) {
         <Kpi label="จำนวนเคส E-stamp" value={num(s.caseCount)} sub="เคส" />
         <Kpi label="จำนวนใบเสร็จ" value={num(s.receiptCount)} sub="ใบ" />
         <Kpi label="ยอดใช้จ่ายรวมทุกใบเสร็จ" value={baht(s.totalSpend)} sub="บาท" />
-        <Kpi label="ชำระค่าจอดด้วยเงินสด" value={baht(s.cashTotal)} sub={`บาท · ${num(s.cashCount)} เคส`} />
+        <Kpi label="ชำระค่าจอดด้วยเงินสด" value={baht(s.cashTotal)} sub={`บาท · ${num(s.cashCount)} รายการ`} />
         <Kpi label="The1 Exclusive เพิ่มชั่วโมง" value={num(s.the1Count)} sub={`ราย · รวม ${num(s.the1Hours)} ชม.`} />
       </div>
 
@@ -103,7 +104,7 @@ export default function Dashboard({ cases }) {
               <thead>
                 <tr>
                   <th>เหตุผล</th>
-                  <th className="num">เคส</th>
+                  <th className="num">รายการ</th>
                   <th className="num">บาท</th>
                 </tr>
               </thead>
@@ -135,7 +136,7 @@ export default function Dashboard({ cases }) {
                     <th className="num">เคส</th>
                     <th className="num">ใบเสร็จ</th>
                     <th className="num">ยอดใช้จ่ายรวม</th>
-                    <th className="num">เงินสด (เคส)</th>
+                    <th className="num">เงินสด (รายการ)</th>
                     <th className="num">ค่าจอดเงินสด</th>
                     <th className="num">The1 Excl.</th>
                     <th>Top ร้าน</th>

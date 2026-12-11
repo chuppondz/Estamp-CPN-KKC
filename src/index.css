@@ -133,7 +133,7 @@ hr { border: none; border-top: 1px solid var(--line); width: 100%; }
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--yellow); color: var(--text); font-weight: 600; padding: 10px 20px; border-radius: 99px; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
 
 option { background: var(--field); color: var(--text); }
-.error { color: var(--text) !important; border-left: 4px solid var(--danger); padding-left: 8px; }
+.error { color: var(--text) !important; border-right: 4px solid var(--danger); padding-right: 8px; }
 
 .dp { position: relative; display: inline-block; }
 .dp-field { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 170px; width: 100%; padding: 8px 10px; background: var(--field); border: 1px solid var(--field-line); border-radius: 8px; color: var(--text); text-align: left; }
@@ -167,3 +167,11 @@ input::placeholder { color: #a08870; opacity: 1; }
 .combo-list li.add:hover { background: var(--green-soft); }
 .grid2 > .stack { gap: 16px; }
 .card > form.row + .shoplist, .card > .error + .shoplist { margin-top: 12px; }
+.gap-top { margin-top: 14px; }
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 800px) { .choices { grid-template-columns: 1fr; } }
+.choice { flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--field-line); border-radius: 8px; background: var(--field); cursor: pointer; font-weight: 600; }
+.choice input { accent-color: var(--green); width: 18px; height: 18px; margin: 0; }
+.choice.on { border-color: var(--green); background: var(--green-soft); }
+.invalid-box { border-color: var(--danger) !important; }
+table.list tfoot td { padding: 8px 10px; }

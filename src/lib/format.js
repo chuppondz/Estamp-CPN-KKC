@@ -22,3 +22,6 @@ const nf = new Intl.NumberFormat('th-TH', { minimumFractionDigits: 2, maximumFra
 const nf0 = new Intl.NumberFormat('th-TH')
 export const baht = (n) => nf.format(n || 0)
 export const num = (n) => nf0.format(n || 0)
+
+/** keep only digits and one decimal point (commas typed by users are dropped) */
+export const numText = (v) => v.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1')
