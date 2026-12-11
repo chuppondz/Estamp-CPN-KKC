@@ -2,16 +2,18 @@ import { useEffect, useState } from 'react'
 import CaseForm from './components/CaseForm.jsx'
 import CaseList from './components/CaseList.jsx'
 import CashForm from './components/CashForm.jsx'
+import The1Form from './components/The1Form.jsx'
 import Dashboard from './components/Dashboard.jsx'
 import Settings from './components/Settings.jsx'
-import { loadCases, loadCash, loadShops, loadStaff, saveCases, saveCash, saveShops, saveStaff } from './lib/storage.js'
+import { loadCases, loadCash, loadShops, loadStaff, loadThe1, saveCases, saveCash, saveShops, saveStaff, saveThe1 } from './lib/storage.js'
 import { makeDemo } from './lib/demo.js'
 import { todayStr } from './lib/format.js'
 
 const TABS = [
   ['form', 'บันทึกเคส'],
-  ['list', 'รายการเคส'],
   ['cash', 'ชำระค่าจอดเงินสด'],
+  ['list', 'รายการเคส'],
+  ['the1', 'The1 Exclusive'],
   ['dashboard', 'สรุปข้อมูล'],
   ['settings', 'ตั้งค่า'],
 ]
@@ -20,11 +22,12 @@ export default function App() {
   const [tab, setTab] = useState('form')
   // VITE_DEMO=1 build (mock-up): start with sample data when empty
   const [initial] = useState(() => {
-    const saved = { cases: loadCases(), cash: loadCash() }
+    const saved = { cases: loadCases(), cash: loadCash(), the1: loadThe1() }
     return saved.cases.length || !import.meta.env.VITE_DEMO ? saved : makeDemo(loadShops())
   })
   const [cases, setCases] = useState(initial.cases)
   const [cash, setCash] = useState(initial.cash)
+  const [the1, setThe1] = useState(initial.the1)
   const [shops, setShops] = useState(loadShops)
   const [staff, setStaff] = useState(loadStaff)
   const addStaff = (n) => setStaff((prev) => (prev.includes(n) ? prev : [...prev, n].sort((a, b) => a.localeCompare(b, 'th'))))
@@ -32,6 +35,7 @@ export default function App() {
 
   useEffect(() => saveCases(cases), [cases])
   useEffect(() => saveCash(cash), [cash])
+  useEffect(() => saveThe1(the1), [the1])
   useEffect(() => saveShops(shops), [shops])
   useEffect(() => saveStaff(staff), [staff])
   useEffect(() => {
@@ -99,7 +103,17 @@ export default function App() {
             onDelete={(id) => setCash((prev) => prev.filter((x) => x.id !== id))}
           />
         )}
-        {tab === 'dashboard' && <Dashboard cases={cases} cash={cash} />}
+        {tab === 'the1' && (
+          <The1Form
+            the1={the1}
+            onSave={(t) => {
+              setThe1((prev) => [...prev, t])
+              setToast('บันทึกยอด The1 Exclusive เรียบร้อย')
+            }}
+            onDelete={(id) => setThe1((prev) => prev.filter((x) => x.id !== id))}
+          />
+        )}
+        {tab === 'dashboard' && <Dashboard cases={cases} cash={cash} the1={the1} />}
         {tab === 'settings' && (
           <Settings
             shops={shops}
@@ -110,11 +124,13 @@ export default function App() {
             setCases={(next) => {
               setCases(next)
               setCash((prev) => prev.filter((c) => !c.demo))
+              setThe1((prev) => prev.filter((c) => !c.demo))
             }}
             onDemo={() => {
               const d = makeDemo(shops)
               setCases((prev) => [...prev.filter((c) => !c.demo), ...d.cases])
               setCash((prev) => [...prev.filter((c) => !c.demo), ...d.cash])
+              setThe1((prev) => [...prev.filter((c) => !c.demo), ...d.the1])
               setToast('ใส่ข้อมูลตัวอย่างแล้ว ดูได้ที่หน้าสรุป')
             }}
           />

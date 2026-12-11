@@ -4,8 +4,8 @@ import { downloadXlsx } from './xlsx.js'
 
 /** Export the selected period (day or month) as an Excel workbook. */
 /** period = { from, to }; mode decides title and whether a per-day sheet is added */
-export function exportReport(cases, cash, mode, period) {
-  const s = summarize(cases, cash)
+export function exportReport(cases, cash, the1, mode, period) {
+  const s = summarize(cases, cash, the1)
   const { from, to } = period
   const title =
     mode === 'day'
@@ -23,8 +23,7 @@ export function exportReport(cases, cash, mode, period) {
     ['ยอดใช้จ่ายรวมทุกใบเสร็จ (บาท)', s.totalSpend],
     ['จำนวนรายการชำระค่าจอดด้วยเงินสด', s.cashCount],
     ['ยอดค่าจอดชำระเงินสดรวม (บาท)', s.cashTotal],
-    ['จำนวนลูกค้า The1 Exclusive เพิ่มชั่วโมงจอด', s.the1Count],
-    ['ชั่วโมงจอดที่เพิ่มให้ The1 Exclusive รวม', s.the1Hours],
+    ['จำนวนลูกค้า The1 Exclusive เพิ่มชั่วโมงจอด (ราย)', s.the1Count],
     [],
     ['Top 5 ร้านค้า', 'จำนวนใบเสร็จ', 'ยอดเงิน (บาท)'],
     ...s.top5.map((t, i) => [`${i + 1}. ${t.shop}`, t.receipts, t.amount]),
@@ -32,19 +31,19 @@ export function exportReport(cases, cash, mode, period) {
     ['เหตุผลชำระค่าจอดด้วยเงินสด', 'จำนวนรายการ', 'ยอดเงิน (บาท)'],
     ...s.reasons.map((r) => [r.reason, r.count, r.amount]),
   ]
-  const headerRows = [0, 2, 11, 13 + s.top5.length]
+  const headerRows = summaryRows.flatMap((r, i) => (i === 0 || ['หัวข้อ', 'Top 5 ร้านค้า', 'เหตุผลชำระค่าจอดด้วยเงินสด'].includes(r[0]) ? [i] : []))
 
   const sheets = [{ name: 'สรุป', rows: summaryRows, widths: [42, 16, 16], headerRows }]
 
   if (from !== to) {
-    const daily = dailyBreakdown(cases, cash, period)
+    const daily = dailyBreakdown(cases, cash, the1, period)
     sheets.push({
       name: 'รายวัน',
       widths: [16, 12, 14, 18, 14, 18, 16, 16],
       rows: [
-        ['วันที่', 'จำนวนเคส', 'จำนวนใบเสร็จ', 'ยอดใช้จ่ายรวม', 'รายการเงินสด', 'ค่าจอดเงินสดรวม', 'The1 Exclusive', 'ชั่วโมงที่เพิ่ม'],
-        ...daily.map((d) => [thDate(d.date), d.caseCount, d.receiptCount, d.totalSpend, d.cashCount, d.cashTotal, d.the1Count, d.the1Hours]),
-        ['รวม', s.caseCount, s.receiptCount, s.totalSpend, s.cashCount, s.cashTotal, s.the1Count, s.the1Hours],
+        ['วันที่', 'จำนวนเคส', 'จำนวนใบเสร็จ', 'ยอดใช้จ่ายรวม', 'รายการเงินสด', 'ค่าจอดเงินสดรวม', 'The1 Exclusive (ราย)'],
+        ...daily.map((d) => [thDate(d.date), d.caseCount, d.receiptCount, d.totalSpend, d.cashCount, d.cashTotal, d.the1Count]),
+        ['รวม', s.caseCount, s.receiptCount, s.totalSpend, s.cashCount, s.cashTotal, s.the1Count],
       ],
       headerRows: [0, daily.length + 1],
     })
@@ -59,21 +58,16 @@ export function exportReport(cases, cash, mode, period) {
   const sorted = [...cases].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
   sheets.push({
     name: 'รายการเคส',
-    widths: [14, 8, 14, 12, 14, 14, 28, 12, 16, 20, 10, 24, 16],
+    widths: [14, 8, 14, 12, 14, 32, 24, 16],
     rows: [
-      ['วันที่', 'เวลา', 'ทะเบียนรถ', 'จำนวนใบเสร็จ', 'ยอดรวมใบเสร็จ', 'The1 Exclusive', 'ร้านค้า', 'เลขสมาชิก The1', 'ชื่อลูกค้า The1', 'เบอร์โทร The1', 'ชม.ที่เพิ่ม', 'หมายเหตุ', 'ผู้บันทึก'],
+      ['วันที่', 'เวลา', 'ทะเบียนรถ', 'จำนวนใบเสร็จ', 'ยอดรวมใบเสร็จ', 'ร้านค้า', 'หมายเหตุ', 'ผู้บันทึก'],
       ...sorted.map((c) => [
         thDate(c.date),
         c.time,
         c.plate || '',
         c.receipts.length,
         c.receipts.reduce((t, r) => t + (Number(r.amount) || 0), 0),
-        c.the1?.enabled ? 'ใช่' : '',
         [...new Set(c.receipts.map((r) => r.shop))].join(', '),
-        c.the1?.enabled ? c.the1.memberId || '' : '',
-        c.the1?.enabled ? c.the1.name || '' : '',
-        c.the1?.enabled ? c.the1.phone || '' : '',
-        c.the1?.enabled ? Number(c.the1.hours) || 0 : '',
         c.note || '',
         c.staff || '',
       ]),
@@ -100,6 +94,14 @@ export function exportReport(cases, cash, mode, period) {
       ['รวม', '', '', s.cashTotal, '', ''],
     ],
     headerRows: [0, sortedCash.length + 1],
+  })
+
+  const t1 = [...the1].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
+  sheets.push({
+    name: 'The1 Exclusive',
+    widths: [14, 8, 14],
+    rows: [['วันที่', 'เวลา', 'จำนวนลูกค้า (ราย)'], ...t1.map((t) => [thDate(t.date), t.time, Number(t.count) || 0]), ['รวม', '', s.the1Count]],
+    headerRows: [0, t1.length + 1],
   })
 
   downloadXlsx(sheets, `Estamp_${name}.xlsx`)

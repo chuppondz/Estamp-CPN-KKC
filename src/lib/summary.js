@@ -16,9 +16,8 @@ export function filterCases(records, { from, to }) {
 }
 
 /** cases: E-stamp cases; cash: cash parking payments (separate records) */
-export function summarize(cases, cash = []) {
+export function summarize(cases, cash = [], the1 = []) {
   const receipts = cases.flatMap((c) => c.receipts.map((r) => ({ ...r, caseId: c.id, date: c.date })))
-  const the1Cases = cases.filter((c) => c.the1?.enabled)
 
   const byShop = new Map()
   for (const r of receipts) {
@@ -47,8 +46,7 @@ export function summarize(cases, cash = []) {
     totalSpend: sum(receipts, (r) => r.amount),
     cashCount: cash.length,
     cashTotal: sum(cash, (c) => c.amount),
-    the1Count: the1Cases.length,
-    the1Hours: sum(the1Cases, (c) => c.the1.hours),
+    the1Count: sum(the1, (t) => t.count),
     shops,
     top5: shops.slice(0, 5),
     reasons: [...byReason.values()].sort((a, b) => b.count - a.count),
@@ -58,12 +56,12 @@ export function summarize(cases, cash = []) {
 const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 /** per-day breakdown for every date in { from, to } */
-export function dailyBreakdown(cases, cash, { from, to }) {
+export function dailyBreakdown(cases, cash, the1, { from, to }) {
   const rows = []
   const [y, m, d] = from.split('-').map(Number)
   for (let cur = new Date(y, m - 1, d); isoOf(cur) <= to; cur.setDate(cur.getDate() + 1)) {
     const key = isoOf(cur)
-    rows.push({ date: key, ...summarize(cases.filter((c) => c.date === key), cash.filter((c) => c.date === key)) })
+    rows.push({ date: key, ...summarize(cases.filter((c) => c.date === key), cash.filter((c) => c.date === key), the1.filter((t) => t.date === key)) })
   }
   return rows
 }

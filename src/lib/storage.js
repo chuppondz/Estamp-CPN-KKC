@@ -4,6 +4,7 @@ const CASES_KEY = 'estamp.cases.v1'
 const SHOPS_KEY = 'estamp.shops.v1'
 const STAFF_KEY = 'estamp.staff.v1'
 const CASH_KEY = 'estamp.cash.v1'
+const THE1_KEY = 'estamp.the1.v1'
 
 function read(key, fallback) {
   try {
@@ -28,6 +29,8 @@ export const loadShops = () => read(SHOPS_KEY, DEFAULT_SHOPS)
 export const saveShops = (shops) => write(SHOPS_KEY, shops)
 export const loadCash = () => read(CASH_KEY, [])
 export const saveCash = (cash) => write(CASH_KEY, cash)
+export const loadThe1 = () => read(THE1_KEY, [])
+export const saveThe1 = (the1) => write(THE1_KEY, the1)
 export const loadStaff = () => read(STAFF_KEY, [])
 export const saveStaff = (staff) => write(STAFF_KEY, staff)
 
