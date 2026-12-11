@@ -34,7 +34,7 @@ export function makeDemo(shops, days = 30) {
         demo: true,
       })
     }
-    if (Math.random() < 0.8) the1.push({ id: newId(), date, time: `${pad(10 + rnd(11))}:${pad(rnd(60))}`, count: 1 + rnd(4), createdAt: new Date().toISOString(), demo: true })
+    if (Math.random() < 0.8) the1.push({ id: newId(), date, time: `${pad(10 + rnd(11))}:${pad(rnd(60))}`, amount: 20 * (1 + rnd(5)), createdAt: new Date().toISOString(), demo: true })
     const n = 8 + rnd(18)
     for (let k = 0; k < n; k++) {
       const receipts = Array.from({ length: 1 + rnd(3) }, () => ({

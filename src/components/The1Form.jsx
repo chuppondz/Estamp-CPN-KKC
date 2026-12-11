@@ -1,25 +1,25 @@
 import { useState } from 'react'
 import DatePicker from './DatePicker.jsx'
 import { newId } from '../lib/storage.js'
-import { nowTime, num, thDate, todayStr } from '../lib/format.js'
+import { baht, nowTime, numText, thDate, todayStr } from '../lib/format.js'
 
-/** The1 Exclusive customers adding parking hours: just a count per entry. */
+/** The1 Exclusive customers adding parking hours: just an amount (baht) per entry. */
 export default function The1Form({ the1, onSave, onDelete }) {
   const [date, setDate] = useState(todayStr())
-  const [count, setCount] = useState('')
+  const [amount, setAmount] = useState('')
   const [error, setError] = useState(false)
 
   const submit = (e) => {
     e.preventDefault()
-    const n = parseInt(count, 10)
+    const n = Number(amount)
     if (!(n > 0)) return setError(true)
-    onSave({ id: newId(), date, time: nowTime(), count: n, createdAt: new Date().toISOString() })
-    setCount('')
+    onSave({ id: newId(), date, time: nowTime(), amount: n, createdAt: new Date().toISOString() })
+    setAmount('')
     setError(false)
   }
 
   const list = the1.filter((t) => t.date === date).sort((a, b) => b.time.localeCompare(a.time))
-  const total = list.reduce((s, t) => s + (Number(t.count) || 0), 0)
+  const total = list.reduce((s, t) => s + (Number(t.amount) || 0), 0)
 
   return (
     <div className="stack">
@@ -31,13 +31,13 @@ export default function The1Form({ the1, onSave, onDelete }) {
             <DatePicker value={date} onChange={setDate} label="วันที่" />
           </label>
           <label>
-            จำนวนลูกค้า (ราย)
+            จำนวนเงิน (บาท)
             <input
               type="text"
-              inputMode="numeric"
-              value={count}
+              inputMode="decimal"
+              value={amount}
               autoFocus
-              onChange={(e) => setCount(e.target.value.replace(/\D/g, ''))}
+              onChange={(e) => setAmount(numText(e.target.value))}
               placeholder="0"
               className={'num big' + (error ? ' invalid' : '')}
             />
@@ -48,13 +48,13 @@ export default function The1Form({ the1, onSave, onDelete }) {
             </button>
           </div>
         </div>
-        {error && <p className="error">กรุณาใส่จำนวนลูกค้า</p>}
+        {error && <p className="error">กรุณาใส่จำนวนเงิน</p>}
       </form>
 
       <div className="card">
         <div className="row between wrap">
           <h2>ยอดวันที่ {thDate(date)}</h2>
-          <div className="total-pill">รวม {num(total)} ราย</div>
+          <div className="total-pill">รวม {baht(total)} บาท · {list.length} รายการ</div>
         </div>
         {list.length === 0 ? (
           <p className="muted">ยังไม่มีรายการ</p>
@@ -63,7 +63,7 @@ export default function The1Form({ the1, onSave, onDelete }) {
             <thead>
               <tr>
                 <th>เวลาที่บันทึก</th>
-                <th className="num">จำนวน (ราย)</th>
+                <th className="num">จำนวนเงิน (บาท)</th>
                 <th></th>
               </tr>
             </thead>
@@ -71,7 +71,7 @@ export default function The1Form({ the1, onSave, onDelete }) {
               {list.map((t) => (
                 <tr key={t.id}>
                   <td>{t.time} น.</td>
-                  <td className="num">{num(t.count)}</td>
+                  <td className="num">{baht(t.amount)}</td>
                   <td className="num">
                     <button className="link danger" onClick={() => confirm('ลบรายการนี้?') && onDelete(t.id)}>
                       ลบ

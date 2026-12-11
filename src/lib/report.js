@@ -23,7 +23,8 @@ export function exportReport(cases, cash, the1, mode, period) {
     ['ยอดใช้จ่ายรวมทุกใบเสร็จ (บาท)', s.totalSpend],
     ['จำนวนรายการชำระค่าจอดด้วยเงินสด', s.cashCount],
     ['ยอดค่าจอดชำระเงินสดรวม (บาท)', s.cashTotal],
-    ['จำนวนลูกค้า The1 Exclusive เพิ่มชั่วโมงจอด (ราย)', s.the1Count],
+    ['จำนวนรายการ The1 Exclusive เพิ่มชั่วโมงจอด', s.the1Count],
+    ['ยอดเงิน The1 Exclusive เพิ่มชั่วโมงจอดรวม (บาท)', s.the1Total],
     [],
     ['Top 5 ร้านค้า', 'จำนวนใบเสร็จ', 'ยอดเงิน (บาท)'],
     ...s.top5.map((t, i) => [`${i + 1}. ${t.shop}`, t.receipts, t.amount]),
@@ -41,9 +42,9 @@ export function exportReport(cases, cash, the1, mode, period) {
       name: 'รายวัน',
       widths: [16, 12, 14, 18, 14, 18, 16, 16],
       rows: [
-        ['วันที่', 'จำนวนเคส', 'จำนวนใบเสร็จ', 'ยอดใช้จ่ายรวม', 'รายการเงินสด', 'ค่าจอดเงินสดรวม', 'The1 Exclusive (ราย)'],
-        ...daily.map((d) => [thDate(d.date), d.caseCount, d.receiptCount, d.totalSpend, d.cashCount, d.cashTotal, d.the1Count]),
-        ['รวม', s.caseCount, s.receiptCount, s.totalSpend, s.cashCount, s.cashTotal, s.the1Count],
+        ['วันที่', 'จำนวนเคส', 'จำนวนใบเสร็จ', 'ยอดใช้จ่ายรวม', 'รายการเงินสด', 'ค่าจอดเงินสดรวม', 'The1 Exclusive (บาท)'],
+        ...daily.map((d) => [thDate(d.date), d.caseCount, d.receiptCount, d.totalSpend, d.cashCount, d.cashTotal, d.the1Total]),
+        ['รวม', s.caseCount, s.receiptCount, s.totalSpend, s.cashCount, s.cashTotal, s.the1Total],
       ],
       headerRows: [0, daily.length + 1],
     })
@@ -100,7 +101,7 @@ export function exportReport(cases, cash, the1, mode, period) {
   sheets.push({
     name: 'The1 Exclusive',
     widths: [14, 8, 14],
-    rows: [['วันที่', 'เวลา', 'จำนวนลูกค้า (ราย)'], ...t1.map((t) => [thDate(t.date), t.time, Number(t.count) || 0]), ['รวม', '', s.the1Count]],
+    rows: [['วันที่', 'เวลา', 'จำนวนเงิน (บาท)'], ...t1.map((t) => [thDate(t.date), t.time, Number(t.amount) || 0]), ['รวม', '', s.the1Total]],
     headerRows: [0, t1.length + 1],
   })
 

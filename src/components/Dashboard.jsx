@@ -68,7 +68,7 @@ export default function Dashboard({ cases, cash, the1 }) {
         <Kpi label="จำนวนใบเสร็จ" value={num(s.receiptCount)} sub="ใบ" />
         <Kpi label="ยอดใช้จ่ายรวมทุกใบเสร็จ" value={baht(s.totalSpend)} sub="บาท" />
         <Kpi label="ชำระค่าจอดด้วยเงินสด" value={baht(s.cashTotal)} sub={`บาท · ${num(s.cashCount)} รายการ`} />
-        <Kpi label="The1 Exclusive เพิ่มชั่วโมง" value={num(s.the1Count)} sub="ราย" />
+        <Kpi label="The1 Exclusive เพิ่มชั่วโมง" value={baht(s.the1Total)} sub={`บาท · ${num(s.the1Count)} รายการ`} />
       </div>
 
       <div className="grid2">
@@ -139,7 +139,7 @@ export default function Dashboard({ cases, cash, the1 }) {
                     <th className="num">ยอดใช้จ่ายรวม</th>
                     <th className="num">เงินสด (รายการ)</th>
                     <th className="num">ค่าจอดเงินสด</th>
-                    <th className="num">The1 Excl.</th>
+                    <th className="num">The1 Excl. (บาท)</th>
                     <th>Top ร้าน</th>
                   </tr>
                 </thead>
@@ -152,7 +152,7 @@ export default function Dashboard({ cases, cash, the1 }) {
                       <td className="num">{baht(d.totalSpend)}</td>
                       <td className="num">{num(d.cashCount)}</td>
                       <td className="num">{baht(d.cashTotal)}</td>
-                      <td className="num">{num(d.the1Count)}</td>
+                      <td className="num">{baht(d.the1Total)}</td>
                       <td>{d.top5[0]?.shop}</td>
                     </tr>
                   ))}
