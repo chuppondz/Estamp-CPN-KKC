@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { dailyBreakdown, filterCases, summarize } from '../lib/summary.js'
+import { dailyBreakdown, filterCases, periodOf, summarize } from '../lib/summary.js'
 import { baht, monthStr, num, thDate, thMonth, todayStr } from '../lib/format.js'
 import { exportReport } from '../lib/report.js'
 
@@ -17,11 +17,18 @@ export default function Dashboard({ cases }) {
   const [mode, setMode] = useState('day')
   const [day, setDay] = useState(todayStr())
   const [month, setMonth] = useState(monthStr())
-  const key = mode === 'day' ? day : month
+  const [range, setRange] = useState(() => {
+    const d = new Date()
+    d.setDate(d.getDate() - 6)
+    return { from: todayStr(d), to: todayStr() }
+  })
+  const period = useMemo(() => periodOf(mode, mode === 'day' ? day : mode === 'month' ? month : range), [mode, day, month, range])
 
-  const selected = useMemo(() => filterCases(cases, mode, key), [cases, mode, key])
+  const selected = useMemo(() => filterCases(cases, period), [cases, period])
   const s = useMemo(() => summarize(selected), [selected])
-  const daily = useMemo(() => (mode === 'month' ? dailyBreakdown(selected, month).filter((d) => d.caseCount) : []), [selected, mode, month])
+  const daily = useMemo(() => (mode !== 'day' ? dailyBreakdown(selected, period).filter((d) => d.caseCount) : []), [selected, mode, period])
+  const title =
+    mode === 'day' ? `สรุปวันที่ ${thDate(day)}` : mode === 'month' ? `สรุปเดือน ${thMonth(month)}` : `สรุป ${thDate(period.from)} – ${thDate(period.to)}`
   const maxTop = s.top5[0]?.receipts || 1
 
   return (
@@ -34,14 +41,21 @@ export default function Dashboard({ cases }) {
           <button className={mode === 'month' ? 'on' : ''} onClick={() => setMode('month')}>
             รายเดือน
           </button>
+          <button className={mode === 'range' ? 'on' : ''} onClick={() => setMode('range')}>
+            เลือกช่วงวันที่
+          </button>
         </div>
-        {mode === 'day' ? (
-          <input type="date" value={day} onChange={(e) => setDay(e.target.value)} />
-        ) : (
-          <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
+        {mode === 'day' && <input type="date" value={day} max={todayStr()} onChange={(e) => e.target.value && setDay(e.target.value)} />}
+        {mode === 'month' && <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />}
+        {mode === 'range' && (
+          <div className="row">
+            <input type="date" value={range.from} aria-label="ตั้งแต่วันที่" onChange={(e) => e.target.value && setRange({ ...range, from: e.target.value })} />
+            <span>ถึง</span>
+            <input type="date" value={range.to} aria-label="ถึงวันที่" onChange={(e) => e.target.value && setRange({ ...range, to: e.target.value })} />
+          </div>
         )}
-        <h2 className="grow">{mode === 'day' ? `สรุปวันที่ ${thDate(day)}` : `สรุปเดือน ${thMonth(month)}`}</h2>
-        <button className="primary" onClick={() => exportReport(selected, mode, key)}>
+        <h2 className="grow">{title}</h2>
+        <button className="primary" onClick={() => exportReport(selected, mode, period)}>
           ⬇ Export Excel
         </button>
       </div>
@@ -106,9 +120,9 @@ export default function Dashboard({ cases }) {
         </div>
       </div>
 
-      {mode === 'month' && (
+      {mode !== 'day' && (
         <div className="card">
-          <h3>สรุปรายวันในเดือน</h3>
+          <h3>สรุปแยกรายวัน</h3>
           {daily.length === 0 ? (
             <p className="muted">ไม่มีข้อมูล</p>
           ) : (

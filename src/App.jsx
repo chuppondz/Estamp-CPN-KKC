@@ -10,7 +10,7 @@ import { todayStr } from './lib/format.js'
 const TABS = [
   ['form', 'บันทึกเคส'],
   ['list', 'รายการเคส'],
-  ['dashboard', 'สรุปรายวัน/รายเดือน'],
+  ['dashboard', 'สรุปข้อมูล'],
   ['settings', 'ตั้งค่า'],
 ]
 

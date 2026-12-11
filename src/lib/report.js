@@ -3,9 +3,16 @@ import { thDate, thMonth } from './format.js'
 import { downloadXlsx } from './xlsx.js'
 
 /** Export the selected period (day or month) as an Excel workbook. */
-export function exportReport(cases, mode, key) {
+/** period = { from, to }; mode decides title and whether a per-day sheet is added */
+export function exportReport(cases, mode, period) {
   const s = summarize(cases)
-  const title = mode === 'day' ? `สรุป E-stamp ประจำวันที่ ${thDate(key)}` : `สรุป E-stamp ประจำเดือน ${thMonth(key)}`
+  const { from, to } = period
+  const title =
+    mode === 'day'
+      ? `สรุป E-stamp ประจำวันที่ ${thDate(from)}`
+      : mode === 'month'
+        ? `สรุป E-stamp ประจำเดือน ${thMonth(from.slice(0, 7))}`
+        : `สรุป E-stamp วันที่ ${thDate(from)} ถึง ${thDate(to)}`
 
   const summaryRows = [
     [title],
@@ -29,8 +36,8 @@ export function exportReport(cases, mode, key) {
 
   const sheets = [{ name: 'สรุป', rows: summaryRows, widths: [42, 16, 16], headerRows }]
 
-  if (mode === 'month') {
-    const daily = dailyBreakdown(cases, key)
+  if (from !== to) {
+    const daily = dailyBreakdown(cases, period)
     sheets.push({
       name: 'รายวัน',
       widths: [16, 12, 14, 18, 14, 18, 16, 16],
@@ -83,5 +90,6 @@ export function exportReport(cases, mode, key) {
     ],
   })
 
-  downloadXlsx(sheets, `Estamp_${mode === 'day' ? 'Daily' : 'Monthly'}_${key}.xlsx`)
+  const name = mode === 'day' ? `Daily_${from}` : mode === 'month' ? `Monthly_${from.slice(0, 7)}` : `${from}_to_${to}`
+  downloadXlsx(sheets, `Estamp_${name}.xlsx`)
 }

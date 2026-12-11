@@ -1,8 +1,17 @@
 const sum = (arr, f) => arr.reduce((s, x) => s + (Number(f(x)) || 0), 0)
 
-/** filter cases by mode ('day' | 'month') and key ('YYYY-MM-DD' | 'YYYY-MM') */
-export function filterCases(cases, mode, key) {
-  return cases.filter((c) => (mode === 'day' ? c.date === key : c.date.startsWith(key)))
+/** period for a mode: day 'YYYY-MM-DD', month 'YYYY-MM', range {from,to} -> { from, to } (inclusive ISO dates) */
+export function periodOf(mode, value) {
+  if (mode === 'day') return { from: value, to: value }
+  if (mode === 'month') {
+    const [y, m] = value.split('-').map(Number)
+    return { from: `${value}-01`, to: `${value}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}` }
+  }
+  return value.from <= value.to ? value : { from: value.to, to: value.from }
+}
+
+export function filterCases(cases, { from, to }) {
+  return cases.filter((c) => c.date >= from && c.date <= to)
 }
 
 export function summarize(cases) {
@@ -45,15 +54,15 @@ export function summarize(cases) {
   }
 }
 
-/** per-day breakdown inside a month */
-export function dailyBreakdown(cases, ym) {
-  const [y, m] = ym.split('-').map(Number)
-  const days = new Date(y, m, 0).getDate()
+const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+/** per-day breakdown for every date in { from, to } */
+export function dailyBreakdown(cases, { from, to }) {
   const rows = []
-  for (let d = 1; d <= days; d++) {
-    const key = `${ym}-${String(d).padStart(2, '0')}`
-    const s = summarize(cases.filter((c) => c.date === key))
-    rows.push({ date: key, ...s })
+  const [y, m, d] = from.split('-').map(Number)
+  for (let cur = new Date(y, m - 1, d); isoOf(cur) <= to; cur.setDate(cur.getDate() + 1)) {
+    const key = isoOf(cur)
+    rows.push({ date: key, ...summarize(cases.filter((c) => c.date === key)) })
   }
   return rows
 }
