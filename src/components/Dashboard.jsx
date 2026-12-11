@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { dailyBreakdown, filterCases, periodOf, summarize } from '../lib/summary.js'
 import { baht, monthStr, num, thDate, thMonth, todayStr } from '../lib/format.js'
 import { exportReport } from '../lib/report.js'
+import DatePicker from './DatePicker.jsx'
 
 function Kpi({ label, value, sub }) {
   return (
@@ -45,13 +46,13 @@ export default function Dashboard({ cases }) {
             เลือกช่วงวันที่
           </button>
         </div>
-        {mode === 'day' && <input type="date" value={day} max={todayStr()} onChange={(e) => e.target.value && setDay(e.target.value)} />}
-        {mode === 'month' && <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />}
+        {mode === 'day' && <DatePicker value={day} onChange={setDay} label="วันที่" />}
+        {mode === 'month' && <DatePicker type="month" value={month} onChange={setMonth} label="เดือน" />}
         {mode === 'range' && (
           <div className="row">
-            <input type="date" value={range.from} aria-label="ตั้งแต่วันที่" onChange={(e) => e.target.value && setRange({ ...range, from: e.target.value })} />
+            <DatePicker value={range.from} label="ตั้งแต่วันที่" onChange={(from) => setRange({ ...range, from })} />
             <span>ถึง</span>
-            <input type="date" value={range.to} aria-label="ถึงวันที่" onChange={(e) => e.target.value && setRange({ ...range, to: e.target.value })} />
+            <DatePicker value={range.to} label="ถึงวันที่" onChange={(to) => setRange({ ...range, to })} />
           </div>
         )}
         <h2 className="grow">{title}</h2>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import CaseForm from './CaseForm.jsx'
+import DatePicker from './DatePicker.jsx'
 import { baht, thDate, todayStr } from '../lib/format.js'
 
 export default function CaseList({ cases, shops, onUpdate, onDelete }) {
@@ -26,10 +27,7 @@ export default function CaseList({ cases, shops, onUpdate, onDelete }) {
       <div className="row between">
         <h2>รายการเคส</h2>
         <label className="inline">
-          วันที่ <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-          <button type="button" className="link" onClick={() => setDate('')}>
-            ทั้งหมด
-          </button>
+          วันที่ <DatePicker value={date} onChange={setDate} label="วันที่" allowEmpty />
         </label>
       </div>
       {list.length === 0 ? (

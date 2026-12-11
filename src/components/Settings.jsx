@@ -1,10 +1,9 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { DEFAULT_SHOPS } from '../lib/shops.js'
 
 export default function Settings({ shops, setShops, cases, setCases, onDemo }) {
   const [name, setName] = useState('')
   const [filter, setFilter] = useState('')
-  const fileRef = useRef(null)
 
   const add = (e) => {
     e.preventDefault()
@@ -13,26 +12,6 @@ export default function Settings({ shops, setShops, cases, setCases, onDemo }) {
     if (shops.some((s) => s.toLowerCase() === n.toLowerCase())) return alert('มีร้านนี้อยู่แล้ว')
     setShops([...shops, n].sort((a, b) => a.localeCompare(b, 'th')))
     setName('')
-  }
-
-  const backup = () => {
-    const blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), shops, cases }, null, 2)], { type: 'application/json' })
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
-    a.download = `estamp-backup-${new Date().toISOString().slice(0, 10)}.json`
-    a.click()
-  }
-
-  const restore = async (file) => {
-    try {
-      const data = JSON.parse(await file.text())
-      if (!Array.isArray(data.cases)) throw new Error()
-      if (!confirm(`นำเข้า ${data.cases.length} เคส? ข้อมูลปัจจุบันจะถูกแทนที่`)) return
-      setCases(data.cases)
-      if (Array.isArray(data.shops)) setShops(data.shops)
-    } catch {
-      alert('ไฟล์ไม่ถูกต้อง')
-    }
   }
 
   const shown = shops.filter((s) => s.toLowerCase().includes(filter.toLowerCase()))
@@ -62,21 +41,7 @@ export default function Settings({ shops, setShops, cases, setCases, onDemo }) {
       </div>
 
       <div className="card stack">
-        <h2>ข้อมูล</h2>
-        <p className="muted">
-          เวอร์ชันนี้เก็บข้อมูลไว้ในเบราว์เซอร์ของเครื่องนี้ (localStorage) จำนวน {cases.length} เคส ควรสำรองข้อมูลเป็นประจำ
-        </p>
-        <div className="row wrap">
-          <button className="secondary" onClick={backup}>
-            สำรองข้อมูล (JSON)
-          </button>
-          <button className="secondary" onClick={() => fileRef.current.click()}>
-            นำเข้าข้อมูลสำรอง
-          </button>
-          <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => e.target.files[0] && restore(e.target.files[0])} />
-        </div>
-        <hr />
-        <h3>ข้อมูลตัวอย่าง (สำหรับทดลอง)</h3>
+        <h2>ข้อมูลตัวอย่าง (สำหรับทดลอง)</h2>
         <div className="row wrap">
           <button className="secondary" onClick={onDemo}>
             ใส่ข้อมูลตัวอย่าง 30 วัน

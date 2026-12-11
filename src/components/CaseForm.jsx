@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import ShopPicker from './ShopPicker.jsx'
+import DatePicker from './DatePicker.jsx'
 import { CASH_REASONS } from '../lib/constants.js'
 import { newId } from '../lib/storage.js'
 import { baht, nowTime, todayStr } from '../lib/format.js'
@@ -74,7 +75,7 @@ export default function CaseForm({ shops, initial, onSave, onCancel }) {
       <div className="grid3">
         <label>
           วันที่
-          <input type="date" value={c.date} onChange={(e) => set({ date: e.target.value })} className={errors.date ? 'invalid' : ''} />
+          <DatePicker value={c.date} onChange={(date) => set({ date })} label="วันที่" invalid={errors.date} />
         </label>
         <label>
           เวลา
