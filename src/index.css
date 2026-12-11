@@ -11,7 +11,8 @@
   --primary: #2b4880;
   --navy-dark: #1f3663;
   --yellow: #ffe202;
-  --green: #2e9e44;
+  --green: #2e8e34;
+  --green-soft: #dcefd6;
   --primary-soft: #e3e9f5;
   --danger: #c62828;
   --radius: 10px;
@@ -26,7 +27,7 @@ h2, h3 { margin: 0 0 12px; }
 h2 { font-size: 1.25rem; }
 h3 { font-size: 1.05rem; }
 
-.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; background: var(--primary); color: var(--yellow); border-bottom: 4px solid var(--yellow); }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; background: var(--primary); color: var(--yellow); border-bottom: 4px solid var(--yellow); box-shadow: 0 4px 0 var(--green); margin-bottom: 4px; }
 .brand { display: flex; gap: 12px; align-items: center; }
 .logo { width: 38px; height: 38px; border-radius: 8px; background: var(--yellow); color: var(--primary); display: grid; place-items: center; font-weight: 700; font-size: 1.2rem; }
 .title { font-weight: 700; font-size: 1.1rem; }
@@ -35,7 +36,7 @@ h3 { font-size: 1.05rem; }
 
 .tabs { display: flex; gap: 4px; padding: 0 24px; background: var(--card); border-bottom: 1px solid var(--line); overflow-x: auto; }
 .tabs button { background: none; border: none; padding: 14px 16px; font: inherit; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
-.tabs button.on { color: var(--primary); border-bottom-color: var(--yellow); font-weight: 700; }
+.tabs button.on { color: var(--green); border-bottom-color: var(--green); font-weight: 700; }
 
 main { max-width: 1180px; margin: 0 auto; padding: 20px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
@@ -57,21 +58,25 @@ main { max-width: 1180px; margin: 0 auto; padding: 20px; }
 label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; font-weight: 600; }
 label.inline { flex-direction: row; align-items: center; gap: 8px; font-weight: 600; }
 input, select { font: inherit; padding: 8px 10px; border: 1px solid var(--field-line); border-radius: 8px; background: var(--field); min-width: 0; }
-input:focus, select:focus { outline: 2px solid var(--primary-soft); border-color: var(--primary); }
+input:focus, select:focus { outline: 2px solid var(--green-soft); border-color: var(--green); }
 input.full { width: 100%; margin: 10px 0; }
 input.num { text-align: right; }
 .invalid { border-color: var(--danger) !important; background: #fff5f5; }
 select:disabled { background: #efe5d3; }
 
 fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 16px 0 0; }
-legend { padding: 0 6px; font-weight: 700; color: var(--primary); }
+legend { padding: 0 6px; font-weight: 700; color: var(--green); }
+fieldset { border-left: 4px solid var(--green); }
+h3 { color: var(--green); }
+input[type=checkbox] { accent-color: var(--green); width: 18px; height: 18px; }
 .form .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 
 button { font: inherit; cursor: pointer; border-radius: 8px; }
 button.primary { background: var(--yellow); color: var(--primary); box-shadow: inset 0 -2px 0 rgba(0,0,0,.08); border: none; padding: 9px 18px; font-weight: 600; }
 button.primary:hover { filter: brightness(.96); }
 button.secondary { background: var(--field); border: 1px solid var(--field-line); padding: 8px 14px; }
-button.secondary:hover { border-color: var(--primary); color: var(--primary); }
+button.secondary { color: var(--green); border-color: var(--green) !important; font-weight: 600; }
+button.secondary:hover { background: var(--green-soft); }
 button.link { background: none; border: none; color: var(--primary); padding: 4px 6px; }
 button.icon { background: none; border: 1px solid transparent; padding: 4px 8px; color: var(--muted); }
 button.danger, .danger { color: var(--danger) !important; }
@@ -82,7 +87,7 @@ table.receipts td, table.receipts th { padding: 6px; text-align: left; vertical-
 table.receipts input { width: 100%; }
 table.receipts th { font-size: .85rem; color: var(--muted); font-weight: 600; }
 table.list th, table.list td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
-table.list th { font-size: .85rem; color: var(--muted); font-weight: 600; background: #efe4d0; }
+table.list th { font-size: .85rem; color: var(--green); font-weight: 700; background: var(--green-soft); }
 th.num, td.num { text-align: right !important; font-variant-numeric: tabular-nums; }
 td.shops { max-width: 260px; }
 .nowrap { white-space: nowrap; }
@@ -111,6 +116,8 @@ hr { border: none; border-top: 1px solid var(--line); width: 100%; }
 .kpi-label { color: var(--muted); font-size: .88rem; }
 .kpi-value { font-size: 1.7rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
 .kpi-sub { color: var(--muted); font-size: .85rem; }
+.kpi:nth-child(even) { border-top-color: var(--green); }
+.kpi:nth-child(even) .kpi-value { color: var(--green); }
 
 .top5 { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 12px; }
 .top5 span { font-size: .9rem; color: var(--muted); }
