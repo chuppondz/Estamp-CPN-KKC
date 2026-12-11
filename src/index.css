@@ -161,3 +161,5 @@ fieldset + .grid3 { margin-top: 18px; }
 .tp-col button { background: none; border: 1px solid transparent; color: var(--text); padding: 6px 0; flex: none; }
 .tp-col button:hover { background: var(--green-soft); }
 .tp-col button.sel { background: var(--yellow); font-weight: 700; }
+input, select, textarea, button { color: var(--text); }
+input::placeholder { color: #a08870; opacity: 1; }
