@@ -12,8 +12,8 @@ import { todayStr } from './lib/format.js'
 const TABS = [
   ['form', 'บันทึกเคส'],
   ['cash', 'ชำระค่าจอดเงินสด'],
-  ['list', 'รายการเคส'],
   ['the1', 'The1 Exclusive'],
+  ['list', 'รายการเคส'],
   ['dashboard', 'สรุปข้อมูล'],
   ['settings', 'ตั้งค่า'],
 ]
