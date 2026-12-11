@@ -86,7 +86,9 @@ export default function CaseForm({ shops, initial, onSave, onCancel }) {
           <TimePicker value={c.time} onChange={(time) => set({ time })} label="เวลา" />
         </label>
         <label>
-          ทะเบียนรถ <span className="muted">(ไม่บังคับ)</span>
+          <span>
+            ทะเบียนรถ <span className="muted">(ไม่บังคับ)</span>
+          </span>
           <input value={c.plate} onChange={(e) => set({ plate: e.target.value })} placeholder="เช่น กข 1234" />
         </label>
       </div>
