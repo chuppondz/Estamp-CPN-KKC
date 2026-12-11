@@ -32,7 +32,7 @@ export default function Dashboard({ cases, cash, the1 }) {
   const daily = useMemo(() => (mode !== 'day' ? dailyBreakdown(selected, selectedCash, selectedThe1, period).filter((d) => d.caseCount || d.cashCount || d.the1Count) : []), [selected, selectedCash, selectedThe1, mode, period])
   const title =
     mode === 'day' ? `สรุปวันที่ ${thDate(day)}` : mode === 'month' ? `สรุปเดือน ${thMonth(month)}` : `สรุป ${thDate(period.from)} – ${thDate(period.to)}`
-  const maxTop = s.top5[0]?.receipts || 1
+  const maxTop = s.top10[0]?.receipts || 1
 
   return (
     <div className="stack">
@@ -73,17 +73,17 @@ export default function Dashboard({ cases, cash, the1 }) {
 
       <div className="grid2">
         <div className="card">
-          <h3>Top 5 ร้านค้าที่ลูกค้านำใบเสร็จมา E-stamp</h3>
-          {s.top5.length === 0 ? (
+          <h3>Top 10 ร้านค้าที่ลูกค้านำใบเสร็จมา E-stamp</h3>
+          {s.top10.length === 0 ? (
             <p className="muted">ไม่มีข้อมูล</p>
           ) : (
             <ol className="top5">
-              {s.top5.map((t) => (
+              {s.top10.map((t) => (
                 <li key={t.shop}>
                   <div className="row between">
                     <strong>{t.shop}</strong>
                     <span>
-                      {num(t.receipts)} ใบ · {baht(t.amount)} บาท
+                      {num(t.receipts)} ใบ · {baht(t.amount)} บาท · เฉลี่ย {baht(t.avg)}/ใบ
                     </span>
                   </div>
                   <div className="bar">

@@ -28,7 +28,7 @@ export function summarize(cases, cash = [], the1 = []) {
     byShop.set(r.shop, s)
   }
   const shops = [...byShop.values()]
-    .map((s) => ({ ...s, cases: s.cases.size }))
+    .map((s) => ({ ...s, cases: s.cases.size, avg: s.receipts ? s.amount / s.receipts : 0 }))
     .sort((a, b) => b.receipts - a.receipts || b.amount - a.amount)
 
   const byReason = new Map()
@@ -50,6 +50,7 @@ export function summarize(cases, cash = [], the1 = []) {
     the1Total: sum(the1, (t) => t.amount),
     shops,
     top5: shops.slice(0, 5),
+    top10: shops.slice(0, 10),
     reasons: [...byReason.values()].sort((a, b) => b.count - a.count),
   }
 }

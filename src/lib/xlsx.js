@@ -22,9 +22,16 @@ const colName = (i) => {
   return s
 }
 
-// style ids: 0 default, 1 bold header, 2 number #,##0.00, 3 integer #,##0
+// style ids: 0 default, 1 bold header, 2 number #,##0.00, 3 integer #,##0, 4 percent 0.0%, 5 title, 6 bold #,##0.00, 7 bold #,##0
+// a cell may be { v, s } to force a style id
+export const S = { money: 2, int: 3, pct: 4, title: 5, boldMoney: 6, boldInt: 7 }
 function cellXml(v, r, c, header) {
   const ref = colName(c) + (r + 1)
+  if (v && typeof v === 'object') {
+    const { v: val, s } = v
+    if (typeof val === 'number' && Number.isFinite(val)) return `<c r="${ref}" s="${s}"><v>${s === 4 ? val : Math.round(val * 100) / 100}</v></c>`
+    return `<c r="${ref}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${esc(val ?? '')}</t></is></c>`
+  }
   if (v === null || v === undefined || v === '') return ''
   if (typeof v === 'number' && Number.isFinite(v)) {
     const s = header ? 1 : Number.isInteger(v) ? 3 : 2
@@ -41,17 +48,17 @@ function sheetXml({ rows, widths = [], headerRows = [0] }) {
     .map((row, r) => `<row r="${r + 1}">${row.map((v, c) => cellXml(v, r, c, headerRows.includes(r))).join('')}</row>`)
     .join('')
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${cols}<sheetData>${body}</sheetData></worksheet>`
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>${cols}<sheetData>${body}</sheetData><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`
 }
 
 const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts>
-<fonts count="2"><font><sz val="11"/><name val="Tahoma"/></font><font><b/><sz val="11"/><name val="Tahoma"/></font></fonts>
-<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF7"/></patternFill></fill></fills>
+<numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00"/><numFmt numFmtId="165" formatCode="0.0%"/></numFmts>
+<fonts count="3"><font><sz val="11"/><name val="Tahoma"/></font><font><b/><sz val="11"/><name val="Tahoma"/></font><font><b/><sz val="14"/><color rgb="FF2B4880"/><name val="Tahoma"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCEFD6"/></patternFill></fill></fills>
 <borders count="1"><border/></borders>
 <cellStyleXfs count="1"><xf/></cellStyleXfs>
-<cellXfs count="4"><xf xfId="0"/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="3" applyNumberFormat="1"/></cellXfs>
+<cellXfs count="8"><xf xfId="0"/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="3" applyNumberFormat="1"/><xf numFmtId="165" applyNumberFormat="1"/><xf fontId="2" applyFont="1"/><xf numFmtId="164" fontId="1" applyNumberFormat="1" applyFont="1"/><xf numFmtId="3" fontId="1" applyNumberFormat="1" applyFont="1"/></cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>`
 
