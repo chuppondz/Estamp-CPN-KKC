@@ -22,12 +22,15 @@ const TABS = [
 ]
 const byName = (a, b) => a.localeCompare(b, 'th')
 
-/** Auth gate: Supabase mode needs a signed-in user; local mode goes straight in. */
+// Login is off unless VITE_REQUIRE_LOGIN=true (then also run supabase/require-login.sql)
+const requireLogin = isRemote && import.meta.env.VITE_REQUIRE_LOGIN === 'true'
+
+/** Auth gate: only when login is required; otherwise go straight in. */
 export default function App() {
-  const [session, setSession] = useState(isRemote ? undefined : 'local')
+  const [session, setSession] = useState(requireLogin ? undefined : 'open')
 
   useEffect(() => {
-    if (!isRemote) return
+    if (!requireLogin) return
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
     return () => data.subscription.unsubscribe()
@@ -35,7 +38,7 @@ export default function App() {
 
   if (session === undefined) return <div className="center-msg">กำลังโหลด...</div>
   if (!session) return <Login />
-  return <Main onLogout={isRemote ? () => supabase.auth.signOut() : null} />
+  return <Main onLogout={requireLogin ? () => supabase.auth.signOut() : null} />
 }
 
 function Main({ onLogout }) {

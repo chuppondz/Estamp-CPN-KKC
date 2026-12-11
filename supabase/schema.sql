@@ -43,21 +43,23 @@ create index if not exists the1_entries_date_idx on public.the1_entries (date);
 create table if not exists public.shops (name text primary key);
 create table if not exists public.staff (name text primary key);
 
--- Security: only signed-in users (accounts you create in Authentication > Users) can read or write.
+-- Access: the web app (anon key) can read and write. No login needed.
+-- To require login later, run supabase/require-login.sql and set VITE_REQUIRE_LOGIN=true.
 alter table public.estamp_cases enable row level security;
 alter table public.cash_payments enable row level security;
 alter table public.the1_entries enable row level security;
 alter table public.shops enable row level security;
 alter table public.staff enable row level security;
 
-grant select, insert, update, delete on public.estamp_cases, public.cash_payments, public.the1_entries, public.shops, public.staff to authenticated;
+grant select, insert, update, delete on public.estamp_cases, public.cash_payments, public.the1_entries, public.shops, public.staff to anon, authenticated;
 
 do $$
 declare t text;
 begin
   foreach t in array array['estamp_cases', 'cash_payments', 'the1_entries', 'shops', 'staff'] loop
+    execute format('drop policy if exists "app full access" on public.%I', t);
     execute format('drop policy if exists "signed-in users full access" on public.%I', t);
-    execute format('create policy "signed-in users full access" on public.%I for all to authenticated using (true) with check (true)', t);
+    execute format('create policy "app full access" on public.%I for all to anon, authenticated using (true) with check (true)', t);
   end loop;
 end $$;
 

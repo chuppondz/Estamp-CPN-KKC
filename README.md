@@ -14,7 +14,7 @@
 
 ## การเก็บข้อมูล
 
-- ถ้าตั้งค่า `VITE_SUPABASE_URL` และ `VITE_SUPABASE_ANON_KEY` ไว้ แอปจะเก็บข้อมูลที่ **Supabase** และต้องเข้าสู่ระบบก่อนใช้งาน
+- ถ้าตั้งค่า `VITE_SUPABASE_URL` และ `VITE_SUPABASE_ANON_KEY` ไว้ แอปจะเก็บข้อมูลที่ **Supabase**
 - ถ้าไม่ได้ตั้งค่า แอปจะเก็บข้อมูลในเบราว์เซอร์ (localStorage) ใช้สำหรับทดลอง/mock-up
 - โค้ดส่วนนี้อยู่ที่ `src/lib/store.js`
 
@@ -22,11 +22,16 @@
 
 1. สร้างโปรเจกต์ที่ https://supabase.com (เลือก Region: Southeast Asia (Singapore))
 2. ไปที่ **SQL Editor > New query** วางเนื้อหาไฟล์ [`supabase/schema.sql`](supabase/schema.sql) ทั้งไฟล์ แล้วกด **Run** (สร้างตาราง, สิทธิ์ และรายชื่อร้านเริ่มต้น)
-3. ไปที่ **Authentication > Sign In / Providers** ปิด **Allow new users to sign up** (ไม่ให้คนนอกสมัครเอง)
-4. ไปที่ **Authentication > Users > Add user > Create new user** สร้างบัญชีสำหรับพนักงาน (อีเมล + รหัสผ่าน, ติ๊ก Auto Confirm) จะใช้บัญชีเดียวร่วมกันหรือแยกคนละบัญชีก็ได้
-5. ไปที่ **Project Settings > API** คัดลอก **Project URL** และ **anon / publishable key**
+3. ไปที่ **Project Settings > API** คัดลอก **Project URL** และ **anon / publishable key**
 
-ข้อมูลทุกตารางเปิดให้เฉพาะผู้ที่เข้าสู่ระบบแล้ว (Row Level Security) คีย์ anon จึงใส่ในหน้าเว็บได้อย่างปลอดภัย ห้ามใช้ service_role key ในหน้าเว็บ
+> ตอนนี้ยังไม่มีระบบ login: ใครมีลิงก์เว็บก็เปิดดูและบันทึกได้ อย่าแชร์ลิงก์ออกนอกทีม
+> ห้ามใช้ service_role key ในหน้าเว็บ
+
+### เปิดระบบ login (ภายหลัง)
+
+1. Supabase > **Authentication > Users > Add user** สร้างบัญชีพนักงาน (ติ๊ก Auto Confirm) และปิด **Allow new users to sign up**
+2. รันไฟล์ [`supabase/require-login.sql`](supabase/require-login.sql) ใน SQL Editor
+3. เพิ่ม environment variable `VITE_REQUIRE_LOGIN=true` ใน Cloudflare Pages แล้ว Retry deployment
 
 ## Deploy หน้าเว็บด้วย Cloudflare Pages
 
