@@ -3,7 +3,7 @@ import CaseForm from './CaseForm.jsx'
 import DatePicker from './DatePicker.jsx'
 import { baht, thDate, todayStr } from '../lib/format.js'
 
-export default function CaseList({ cases, shops, onUpdate, onDelete }) {
+export default function CaseList({ cases, shops, staffList, onAddStaff, onUpdate, onDelete }) {
   const [date, setDate] = useState(todayStr())
   const [editing, setEditing] = useState(null)
   const list = cases.filter((c) => !date || c.date === date).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time))
@@ -12,6 +12,8 @@ export default function CaseList({ cases, shops, onUpdate, onDelete }) {
     return (
       <CaseForm
         shops={shops}
+        staffList={staffList}
+        onAddStaff={onAddStaff}
         initial={editing}
         onCancel={() => setEditing(null)}
         onSave={(c) => {
@@ -45,6 +47,7 @@ export default function CaseList({ cases, shops, onUpdate, onDelete }) {
                 <th className="num">ยอดรวม</th>
                 <th className="num">เงินสด</th>
                 <th>The1 Excl.</th>
+                <th>ผู้บันทึก</th>
                 <th></th>
               </tr>
             </thead>
@@ -61,6 +64,7 @@ export default function CaseList({ cases, shops, onUpdate, onDelete }) {
                     {c.cashAmount ? baht(c.cashAmount) : '-'}
                   </td>
                   <td>{c.the1?.enabled ? `+${c.the1.hours} ชม.` : ''}</td>
+                  <td>{c.staff}</td>
                   <td className="nowrap">
                     <button className="link" onClick={() => setEditing(c)}>
                       แก้ไข

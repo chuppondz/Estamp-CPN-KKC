@@ -59,9 +59,9 @@ export function exportReport(cases, mode, period) {
   const sorted = [...cases].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
   sheets.push({
     name: 'รายการเคส',
-    widths: [14, 8, 14, 12, 14, 16, 30, 14, 28, 12, 16, 20, 10, 24],
+    widths: [14, 8, 14, 12, 14, 16, 30, 14, 28, 12, 16, 20, 10, 24, 16],
     rows: [
-      ['วันที่', 'เวลา', 'ทะเบียนรถ', 'จำนวนใบเสร็จ', 'ยอดรวมใบเสร็จ', 'ค่าจอดเงินสด', 'เหตุผลชำระเงินสด', 'The1 Exclusive', 'ร้านค้า', 'เลขสมาชิก The1', 'ชื่อลูกค้า The1', 'เบอร์โทร The1', 'ชม.ที่เพิ่ม', 'หมายเหตุ / ผู้บันทึก'],
+      ['วันที่', 'เวลา', 'ทะเบียนรถ', 'จำนวนใบเสร็จ', 'ยอดรวมใบเสร็จ', 'ค่าจอดเงินสด', 'เหตุผลชำระเงินสด', 'The1 Exclusive', 'ร้านค้า', 'เลขสมาชิก The1', 'ชื่อลูกค้า The1', 'เบอร์โทร The1', 'ชม.ที่เพิ่ม', 'หมายเหตุ', 'ผู้บันทึก'],
       ...sorted.map((c) => [
         thDate(c.date),
         c.time,
@@ -76,7 +76,8 @@ export function exportReport(cases, mode, period) {
         c.the1?.enabled ? c.the1.name || '' : '',
         c.the1?.enabled ? c.the1.phone || '' : '',
         c.the1?.enabled ? Number(c.the1.hours) || 0 : '',
-        [c.note, c.staff].filter(Boolean).join(' / '),
+        c.note || '',
+        c.staff || '',
       ]),
     ],
   })

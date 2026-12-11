@@ -24,7 +24,7 @@ const emptyCase = () => ({
   staff: '',
 })
 
-export default function CaseForm({ shops, initial, onSave, onCancel }) {
+export default function CaseForm({ shops, staffList = [], onAddStaff, initial, onSave, onCancel }) {
   const [c, setC] = useState(() => initial ? structuredClone(initial) : emptyCase())
   const [errors, setErrors] = useState({})
   const [formKey, setFormKey] = useState(0)
@@ -66,7 +66,7 @@ export default function CaseForm({ shops, initial, onSave, onCancel }) {
     }
     onSave(clean)
     if (!initial) {
-      setC(emptyCase())
+      setC({ ...emptyCase(), staff: c.staff }) // keep the same recorder for the next case
       setErrors({})
       setFormKey((k) => k + 1)
     }
@@ -212,7 +212,15 @@ export default function CaseForm({ shops, initial, onSave, onCancel }) {
         </label>
         <label>
           ผู้บันทึก
-          <input value={c.staff} onChange={(e) => set({ staff: e.target.value })} />
+          <ShopPicker
+            shops={staffList}
+            value={c.staff}
+            label="ผู้บันทึก"
+            placeholder="เลือกหรือพิมพ์ชื่อ..."
+            emptyText="ยังไม่มีรายชื่อ พิมพ์ชื่อเพื่อเพิ่ม"
+            onAdd={onAddStaff}
+            onChange={(staff) => set({ staff })}
+          />
         </label>
       </div>
 

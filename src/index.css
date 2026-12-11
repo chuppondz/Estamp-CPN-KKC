@@ -163,3 +163,7 @@ fieldset + .grid3 { margin-top: 18px; }
 .tp-col button.sel { background: var(--yellow); font-weight: 700; }
 input, select, textarea, button { color: var(--text); }
 input::placeholder { color: #a08870; opacity: 1; }
+.combo-list li.add { font-weight: 700; border: 1px dashed var(--green); }
+.combo-list li.add:hover { background: var(--green-soft); }
+.grid2 > .stack { gap: 16px; }
+.card > form.row + .shoplist, .card > .error + .shoplist { margin-top: 12px; }

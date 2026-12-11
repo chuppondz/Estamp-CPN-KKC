@@ -3,7 +3,7 @@ import CaseForm from './components/CaseForm.jsx'
 import CaseList from './components/CaseList.jsx'
 import Dashboard from './components/Dashboard.jsx'
 import Settings from './components/Settings.jsx'
-import { loadCases, loadShops, saveCases, saveShops } from './lib/storage.js'
+import { loadCases, loadShops, loadStaff, saveCases, saveShops, saveStaff } from './lib/storage.js'
 import { makeDemoCases } from './lib/demo.js'
 import { todayStr } from './lib/format.js'
 
@@ -22,10 +22,13 @@ export default function App() {
     return saved.length || !import.meta.env.VITE_DEMO ? saved : makeDemoCases(loadShops())
   })
   const [shops, setShops] = useState(loadShops)
+  const [staff, setStaff] = useState(loadStaff)
+  const addStaff = (n) => setStaff((prev) => (prev.includes(n) ? prev : [...prev, n].sort((a, b) => a.localeCompare(b, 'th'))))
   const [toast, setToast] = useState('')
 
   useEffect(() => saveCases(cases), [cases])
   useEffect(() => saveShops(shops), [shops])
+  useEffect(() => saveStaff(staff), [staff])
   useEffect(() => {
     if (!toast) return
     const t = setTimeout(() => setToast(''), 2500)
@@ -58,6 +61,8 @@ export default function App() {
         {tab === 'form' && (
           <CaseForm
             shops={shops}
+            staffList={staff}
+            onAddStaff={addStaff}
             onSave={(c) => {
               setCases((prev) => [...prev, c])
               setToast('บันทึกเคสเรียบร้อย')
@@ -68,6 +73,8 @@ export default function App() {
           <CaseList
             cases={cases}
             shops={shops}
+            staffList={staff}
+            onAddStaff={addStaff}
             onUpdate={(c) => {
               setCases((prev) => prev.map((x) => (x.id === c.id ? c : x)))
               setToast('แก้ไขเรียบร้อย')
@@ -80,6 +87,8 @@ export default function App() {
           <Settings
             shops={shops}
             setShops={setShops}
+            staff={staff}
+            setStaff={setStaff}
             cases={cases}
             setCases={setCases}
             onDemo={() => {

@@ -1,7 +1,7 @@
 import { useId, useMemo, useRef, useState } from 'react'
 
 /** Searchable shop selector. Only values from `shops` are accepted. */
-export default function ShopPicker({ shops, value, onChange, autoFocus, invalid }) {
+export default function ShopPicker({ shops, value, onChange, autoFocus, invalid, placeholder = 'พิมพ์ค้นหาชื่อร้าน...', emptyText = 'ไม่พบร้านนี้ (เพิ่มได้ที่หน้า "ตั้งค่า")', onAdd, label }) {
   const [query, setQuery] = useState(value || '')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -15,6 +15,8 @@ export default function ShopPicker({ shops, value, onChange, autoFocus, invalid 
     const contains = shops.filter((s) => !s.toLowerCase().startsWith(q) && s.toLowerCase().includes(q))
     return [...starts, ...contains]
   }, [shops, query])
+
+  const canAdd = onAdd && query.trim() && !shops.some((s) => s.toLowerCase() === query.trim().toLowerCase())
 
   const choose = (s) => {
     setQuery(s)
@@ -47,7 +49,8 @@ export default function ShopPicker({ shops, value, onChange, autoFocus, invalid 
         role="combobox"
         aria-expanded={open}
         aria-controls={listId}
-        placeholder="พิมพ์ค้นหาชื่อร้าน..."
+        placeholder={placeholder}
+        aria-label={label}
         value={query}
         autoFocus={autoFocus}
         onChange={(e) => {
@@ -64,7 +67,19 @@ export default function ShopPicker({ shops, value, onChange, autoFocus, invalid 
       />
       {open && (
         <ul className="combo-list" id={listId} role="listbox" ref={listRef}>
-          {matches.length === 0 && <li className="empty">ไม่พบร้านนี้ (เพิ่มได้ที่หน้า "ตั้งค่า")</li>}
+          {matches.length === 0 && !canAdd && <li className="empty">{emptyText}</li>}
+          {canAdd && (
+            <li
+              className="add"
+              onMouseDown={(e) => {
+                e.preventDefault()
+                onAdd(query.trim())
+                choose(query.trim())
+              }}
+            >
+              + เพิ่ม "{query.trim()}"
+            </li>
+          )}
           {matches.map((s, i) => (
             <li
               key={s}
