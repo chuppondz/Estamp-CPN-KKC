@@ -154,3 +154,4 @@ label .dp { display: block; }
 .dp-months button { padding: 10px 0; }
 .dp-foot { display: flex; justify-content: space-between; margin-top: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
 .dp-foot button { background: none; border: none; color: var(--text); text-decoration: underline; }
+fieldset + .grid3 { margin-top: 18px; }
