@@ -16,7 +16,7 @@
   --primary-soft: #e3e9f5;
   --danger: #c62828;
   --radius: 10px;
-  font-family: 'Sarabun', 'Tahoma', system-ui, sans-serif;
+  font-family: 'Noto Sans Thai', 'Tahoma', system-ui, sans-serif;
   font-size: 15px;
   color: var(--text);
   background: var(--bg);
