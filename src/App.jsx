@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import CaseForm from './components/CaseForm.jsx'
+import Logo from './components/Logo.jsx'
 import CaseList from './components/CaseList.jsx'
 import CashForm from './components/CashForm.jsx'
 import The1Form from './components/The1Form.jsx'
@@ -51,9 +52,9 @@ export default function App() {
     <>
       <header className="topbar">
         <div className="brand">
-          <span className="logo">E</span>
+          <Logo />
           <div>
-            <div className="title">E-stamp CPN Khon Kaen</div>
+            <div className="title">E-stamp Central Khonkaen Campus</div>
             <div className="subtitle">ระบบบันทึกและสรุปเคส E-stamp ค่าที่จอดรถ</div>
           </div>
         </div>

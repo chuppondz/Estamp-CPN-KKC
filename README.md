@@ -1,4 +1,4 @@
-# E-stamp CPN Khon Kaen
+# E-stamp Central Khonkaen Campus
 
 เว็บแอป (React + Vite) สำหรับบันทึกเคส E-stamp ค่าที่จอดรถ แทนการกรอกแบบฟอร์มกระดาษแล้วสรุปลง Excel
 
