@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import CaseForm from './components/CaseForm.jsx'
 import Logo from './components/Logo.jsx'
 import CaseList from './components/CaseList.jsx'
@@ -6,7 +6,9 @@ import CashForm from './components/CashForm.jsx'
 import The1Form from './components/The1Form.jsx'
 import Dashboard from './components/Dashboard.jsx'
 import Settings from './components/Settings.jsx'
-import { loadCases, loadCash, loadShops, loadStaff, loadThe1, saveCases, saveCash, saveShops, saveStaff, saveThe1 } from './lib/storage.js'
+import Login from './components/Login.jsx'
+import { isRemote, store } from './lib/store.js'
+import { supabase } from './lib/supabase.js'
 import { makeDemo } from './lib/demo.js'
 import { todayStr } from './lib/format.js'
 
@@ -18,35 +20,79 @@ const TABS = [
   ['dashboard', 'สรุปข้อมูล'],
   ['settings', 'ตั้งค่า'],
 ]
+const byName = (a, b) => a.localeCompare(b, 'th')
 
+/** Auth gate: Supabase mode needs a signed-in user; local mode goes straight in. */
 export default function App() {
-  const [tab, setTab] = useState('form')
-  // VITE_DEMO=1 build (mock-up): start with sample data when empty
-  const [initial] = useState(() => {
-    const saved = { cases: loadCases(), cash: loadCash(), the1: loadThe1() }
-    return saved.cases.length || !import.meta.env.VITE_DEMO ? saved : makeDemo(loadShops())
-  })
-  const [cases, setCases] = useState(initial.cases)
-  const [cash, setCash] = useState(initial.cash)
-  const [the1, setThe1] = useState(initial.the1)
-  const [shops, setShops] = useState(loadShops)
-  const [staff, setStaff] = useState(loadStaff)
-  const addStaff = (n) => setStaff((prev) => (prev.includes(n) ? prev : [...prev, n].sort((a, b) => a.localeCompare(b, 'th'))))
-  const [toast, setToast] = useState('')
+  const [session, setSession] = useState(isRemote ? undefined : 'local')
 
-  useEffect(() => saveCases(cases), [cases])
-  useEffect(() => saveCash(cash), [cash])
-  useEffect(() => saveThe1(the1), [the1])
-  useEffect(() => saveShops(shops), [shops])
-  useEffect(() => saveStaff(staff), [staff])
+  useEffect(() => {
+    if (!isRemote) return
+    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  if (session === undefined) return <div className="center-msg">กำลังโหลด...</div>
+  if (!session) return <Login />
+  return <Main onLogout={isRemote ? () => supabase.auth.signOut() : null} />
+}
+
+function Main({ onLogout }) {
+  const [tab, setTab] = useState('form')
+  const [data, setData] = useState(null)
+  const [loadError, setLoadError] = useState('')
+  const [toast, setToast] = useState(null)
+
+  const reload = useCallback(() => {
+    store
+      .loadAll()
+      .then((d) => {
+        setData(d)
+        setLoadError('')
+      })
+      .catch((e) => setLoadError(e.message || String(e)))
+  }, [])
+  useEffect(reload, [reload])
+
   useEffect(() => {
     if (!toast) return
-    const t = setTimeout(() => setToast(''), 2500)
+    const t = setTimeout(() => setToast(null), toast.err ? 5000 : 2500)
     return () => clearTimeout(t)
   }, [toast])
 
-  const today = todayStr()
-  const todayCount = cases.filter((c) => c.date === today).length
+  /** optimistic update, then persist; on failure tell the user and reload from the server */
+  const run = (update, persist, okMsg) => {
+    setData((d) => ({ ...d, ...update(d) }))
+    persist()
+      .then(() => okMsg && setToast({ msg: okMsg }))
+      .catch((e) => {
+        console.error(e)
+        setToast({ msg: 'บันทึกไม่สำเร็จ กรุณาลองใหม่ (ตรวจสอบอินเทอร์เน็ต)', err: true })
+        reload()
+      })
+  }
+  const setNames = (key, next) => {
+    const prev = data[key]
+    run(() => ({ [key]: next }), () => store.setNames(key, prev, next))
+  }
+  const addStaff = (n) => !data.staff.includes(n) && setNames('staff', [...data.staff, n].sort(byName))
+
+  if (loadError)
+    return (
+      <div className="center-msg">
+        <div>
+          <p>โหลดข้อมูลไม่สำเร็จ: {loadError}</p>
+          <button className="primary" onClick={reload}>
+            ลองใหม่
+          </button>
+        </div>
+      </div>
+    )
+  if (!data) return <div className="center-msg">กำลังโหลดข้อมูล...</div>
+
+  const { cases, cash, the1, shops, staff } = data
+  const todayCount = cases.filter((c) => c.date === todayStr()).length
 
   return (
     <>
@@ -58,7 +104,14 @@ export default function App() {
             <div className="subtitle">ระบบบันทึกและสรุปเคส E-stamp ค่าที่จอดรถ</div>
           </div>
         </div>
-        <div className="today">วันนี้ {todayCount} เคส</div>
+        <div className="right">
+          <div className="today">วันนี้ {todayCount} เคส</div>
+          {onLogout && (
+            <button className="logout" onClick={onLogout}>
+              ออกจากระบบ
+            </button>
+          )}
+        </div>
       </header>
       <nav className="tabs">
         {TABS.map(([id, label]) => (
@@ -73,10 +126,7 @@ export default function App() {
             shops={shops}
             staffList={staff}
             onAddStaff={addStaff}
-            onSave={(c) => {
-              setCases((prev) => [...prev, c])
-              setToast('บันทึกเคสเรียบร้อย')
-            }}
+            onSave={(c) => run((d) => ({ cases: [...d.cases, c] }), () => store.saveCase(c), 'บันทึกเคสเรียบร้อย')}
           />
         )}
         {tab === 'list' && (
@@ -85,11 +135,8 @@ export default function App() {
             shops={shops}
             staffList={staff}
             onAddStaff={addStaff}
-            onUpdate={(c) => {
-              setCases((prev) => prev.map((x) => (x.id === c.id ? c : x)))
-              setToast('แก้ไขเรียบร้อย')
-            }}
-            onDelete={(id) => setCases((prev) => prev.filter((x) => x.id !== id))}
+            onUpdate={(c) => run((d) => ({ cases: d.cases.map((x) => (x.id === c.id ? c : x)) }), () => store.saveCase(c), 'แก้ไขเรียบร้อย')}
+            onDelete={(id) => run((d) => ({ cases: d.cases.filter((x) => x.id !== id) }), () => store.deleteCase(id), 'ลบเคสแล้ว')}
           />
         )}
         {tab === 'cash' && (
@@ -97,47 +144,45 @@ export default function App() {
             cash={cash}
             staffList={staff}
             onAddStaff={addStaff}
-            onSave={(x) => {
-              setCash((prev) => [...prev, x])
-              setToast('บันทึกรายการเงินสดเรียบร้อย')
-            }}
-            onDelete={(id) => setCash((prev) => prev.filter((x) => x.id !== id))}
+            onSave={(x) => run((d) => ({ cash: [...d.cash, x] }), () => store.addCash(x), 'บันทึกรายการเงินสดเรียบร้อย')}
+            onDelete={(id) => run((d) => ({ cash: d.cash.filter((x) => x.id !== id) }), () => store.deleteCash(id), 'ลบรายการแล้ว')}
           />
         )}
         {tab === 'the1' && (
           <The1Form
             the1={the1}
-            onSave={(t) => {
-              setThe1((prev) => [...prev, t])
-              setToast('บันทึกยอด The1 Exclusive เรียบร้อย')
-            }}
-            onDelete={(id) => setThe1((prev) => prev.filter((x) => x.id !== id))}
+            onSave={(t) => run((d) => ({ the1: [...d.the1, t] }), () => store.addThe1(t), 'บันทึกยอด The1 Exclusive เรียบร้อย')}
+            onDelete={(id) => run((d) => ({ the1: d.the1.filter((x) => x.id !== id) }), () => store.deleteThe1(id), 'ลบรายการแล้ว')}
           />
         )}
         {tab === 'dashboard' && <Dashboard cases={cases} cash={cash} the1={the1} />}
         {tab === 'settings' && (
           <Settings
             shops={shops}
-            setShops={setShops}
+            setShops={(next) => setNames('shops', next)}
             staff={staff}
-            setStaff={setStaff}
-            cases={cases}
-            setCases={(next) => {
-              setCases(next)
-              setCash((prev) => prev.filter((c) => !c.demo))
-              setThe1((prev) => prev.filter((c) => !c.demo))
-            }}
-            onDemo={() => {
-              const d = makeDemo(shops)
-              setCases((prev) => [...prev.filter((c) => !c.demo), ...d.cases])
-              setCash((prev) => [...prev.filter((c) => !c.demo), ...d.cash])
-              setThe1((prev) => [...prev.filter((c) => !c.demo), ...d.the1])
-              setToast('ใส่ข้อมูลตัวอย่างแล้ว ดูได้ที่หน้าสรุป')
-            }}
+            setStaff={(next) => setNames('staff', next)}
+            demo={
+              isRemote
+                ? null
+                : {
+                    add: () => {
+                      const dm = makeDemo(shops)
+                      const keep = (arr) => arr.filter((x) => !x.demo)
+                      const next = { cases: [...keep(cases), ...dm.cases], cash: [...keep(cash), ...dm.cash], the1: [...keep(the1), ...dm.the1] }
+                      run(() => next, () => store.replaceAll(next), 'ใส่ข้อมูลตัวอย่างแล้ว ดูได้ที่หน้าสรุป')
+                    },
+                    clear: () => {
+                      const keep = (arr) => arr.filter((x) => !x.demo)
+                      const next = { cases: keep(cases), cash: keep(cash), the1: keep(the1) }
+                      run(() => next, () => store.replaceAll(next), 'ลบข้อมูลตัวอย่างแล้ว')
+                    },
+                  }
+            }
           />
         )}
       </main>
-      {toast && <div className="toast">{toast}</div>}
+      {toast && <div className={'toast' + (toast.err ? ' err' : '')}>{toast.msg}</div>}
     </>
   )
 }

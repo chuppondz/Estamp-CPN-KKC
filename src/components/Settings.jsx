@@ -53,7 +53,7 @@ function ListCard({ title, items, setItems, placeholder, addLabel, noun, onReset
   )
 }
 
-export default function Settings({ shops, setShops, staff, setStaff, cases, setCases, onDemo }) {
+export default function Settings({ shops, setShops, staff, setStaff, demo }) {
   return (
     <div className="grid2">
       <ListCard
@@ -67,17 +67,19 @@ export default function Settings({ shops, setShops, staff, setStaff, cases, setC
       />
       <div className="stack">
         <ListCard title="รายชื่อผู้บันทึก" items={staff} setItems={setStaff} placeholder="ชื่อพนักงานใหม่" addLabel="เพิ่มชื่อ" noun="ชื่อ" />
-        <div className="card stack">
-          <h2>ข้อมูลตัวอย่าง (สำหรับทดลอง)</h2>
-          <div className="row wrap">
-            <button className="secondary" onClick={onDemo}>
-              ใส่ข้อมูลตัวอย่าง 30 วัน
-            </button>
-            <button className="link danger" onClick={() => confirm('ลบข้อมูลตัวอย่างทั้งหมด?') && setCases(cases.filter((c) => !c.demo))}>
-              ลบข้อมูลตัวอย่าง
-            </button>
+        {demo && (
+          <div className="card stack">
+            <h2>ข้อมูลตัวอย่าง (สำหรับทดลอง)</h2>
+            <div className="row wrap">
+              <button className="secondary" onClick={demo.add}>
+                ใส่ข้อมูลตัวอย่าง 30 วัน
+              </button>
+              <button className="link danger" onClick={() => confirm('ลบข้อมูลตัวอย่างทั้งหมด?') && demo.clear()}>
+                ลบข้อมูลตัวอย่าง
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   )

@@ -178,3 +178,12 @@ table.list tfoot td { padding: 8px 10px; }
 button.block { width: 100%; padding: 10px 18px; }
 input.big { font-size: 1.2rem; font-weight: 700; }
 .total-pill { background: var(--green-soft); border: 1px solid var(--green); border-radius: 99px; padding: 6px 14px; font-weight: 700; }
+.login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.login { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
+.login-head { display: flex; gap: 12px; align-items: center; }
+.login-head h2 { margin: 0; font-size: 1.1rem; }
+.login-head p { margin: 2px 0 0; }
+.center-msg { min-height: 60vh; display: grid; place-items: center; text-align: center; }
+.topbar .right { display: flex; gap: 10px; align-items: center; }
+.topbar .logout { background: none; border: 1px solid rgba(255,255,255,.5); color: #fff; padding: 5px 12px; border-radius: 99px; font-size: .85rem; }
+.toast.err { background: #f8d7d0; border: 1px solid var(--danger); }

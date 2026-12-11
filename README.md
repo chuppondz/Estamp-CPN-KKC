@@ -14,12 +14,39 @@
 
 ## การเก็บข้อมูล
 
-ตอนนี้ (mock-up) เก็บข้อมูลใน `localStorage` ของเบราว์เซอร์ ขั้นถัดไปจะย้ายไปเก็บที่ Supabase — โค้ดส่วนนี้แยกไว้ใน `src/lib/storage.js`
+- ถ้าตั้งค่า `VITE_SUPABASE_URL` และ `VITE_SUPABASE_ANON_KEY` ไว้ แอปจะเก็บข้อมูลที่ **Supabase** และต้องเข้าสู่ระบบก่อนใช้งาน
+- ถ้าไม่ได้ตั้งค่า แอปจะเก็บข้อมูลในเบราว์เซอร์ (localStorage) ใช้สำหรับทดลอง/mock-up
+- โค้ดส่วนนี้อยู่ที่ `src/lib/store.js`
+
+## ติดตั้ง Supabase (หลังบ้าน)
+
+1. สร้างโปรเจกต์ที่ https://supabase.com (เลือก Region: Southeast Asia (Singapore))
+2. ไปที่ **SQL Editor > New query** วางเนื้อหาไฟล์ [`supabase/schema.sql`](supabase/schema.sql) ทั้งไฟล์ แล้วกด **Run** (สร้างตาราง, สิทธิ์ และรายชื่อร้านเริ่มต้น)
+3. ไปที่ **Authentication > Sign In / Providers** ปิด **Allow new users to sign up** (ไม่ให้คนนอกสมัครเอง)
+4. ไปที่ **Authentication > Users > Add user > Create new user** สร้างบัญชีสำหรับพนักงาน (อีเมล + รหัสผ่าน, ติ๊ก Auto Confirm) จะใช้บัญชีเดียวร่วมกันหรือแยกคนละบัญชีก็ได้
+5. ไปที่ **Project Settings > API** คัดลอก **Project URL** และ **anon / publishable key**
+
+ข้อมูลทุกตารางเปิดให้เฉพาะผู้ที่เข้าสู่ระบบแล้ว (Row Level Security) คีย์ anon จึงใส่ในหน้าเว็บได้อย่างปลอดภัย ห้ามใช้ service_role key ในหน้าเว็บ
+
+## Deploy หน้าเว็บด้วย Cloudflare Pages
+
+1. Cloudflare Dashboard > **Workers & Pages > Create > Pages > Connect to Git** เลือก repo นี้
+2. ตั้งค่า build
+   - Production branch: `main`
+   - Framework preset: `React (Vite)` (หรือ None)
+   - Build command: `npm run build`
+   - Build output directory: `dist`
+3. **Environment variables** (ทั้ง Production และ Preview)
+   - `VITE_SUPABASE_URL` = Project URL จาก Supabase
+   - `VITE_SUPABASE_ANON_KEY` = anon / publishable key
+4. กด **Save and Deploy** หลังจากนี้ทุกครั้งที่ push ขึ้น `main` เว็บจะอัปเดตเอง
+   (ถ้าเพิ่ม/แก้ environment variables ภายหลัง ต้องกด Retry deployment ใหม่ เพราะค่าถูกฝังตอน build)
 
 ## เริ่มใช้งาน
 
 ```bash
 npm install
+cp .env.example .env.local   # ใส่ค่า Supabase (ถ้าไม่ใส่ จะใช้โหมดเก็บในเบราว์เซอร์)
 npm run dev      # เปิดที่ http://localhost:5173
 npm run build    # ไฟล์สำหรับ deploy อยู่ใน dist/
 ```
