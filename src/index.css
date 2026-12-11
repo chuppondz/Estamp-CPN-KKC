@@ -155,3 +155,9 @@ label .dp { display: block; }
 .dp-foot { display: flex; justify-content: space-between; margin-top: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
 .dp-foot button { background: none; border: none; color: var(--text); text-decoration: underline; }
 fieldset + .grid3 { margin-top: 18px; }
+.tp-pop { width: 200px; }
+.tp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; }
+.tp-col { display: flex; flex-direction: column; gap: 2px; height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; padding: 4px; background: var(--field); }
+.tp-col button { background: none; border: 1px solid transparent; color: var(--text); padding: 6px 0; flex: none; }
+.tp-col button:hover { background: var(--green-soft); }
+.tp-col button.sel { background: var(--yellow); font-weight: 700; }

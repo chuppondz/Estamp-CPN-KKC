@@ -1,9 +1,13 @@
 import { useState } from 'react'
 import ShopPicker from './ShopPicker.jsx'
 import DatePicker from './DatePicker.jsx'
+import TimePicker from './TimePicker.jsx'
 import { CASH_REASONS } from '../lib/constants.js'
 import { newId } from '../lib/storage.js'
 import { baht, nowTime, todayStr } from '../lib/format.js'
+
+/** keep only digits and one decimal point (commas typed by users are dropped) */
+const numText = (v) => v.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1')
 
 const emptyReceipt = () => ({ id: newId(), shop: '', amount: '' })
 const emptyCase = () => ({
@@ -79,7 +83,7 @@ export default function CaseForm({ shops, initial, onSave, onCancel }) {
         </label>
         <label>
           เวลา
-          <input type="time" value={c.time} onChange={(e) => set({ time: e.target.value })} />
+          <TimePicker value={c.time} onChange={(time) => set({ time })} label="เวลา" />
         </label>
         <label>
           ทะเบียนรถ <span className="muted">(ไม่บังคับ)</span>
@@ -112,13 +116,11 @@ export default function CaseForm({ shops, initial, onSave, onCancel }) {
                 </td>
                 <td>
                   <input
-                    type="number"
+                    type="text"
                     inputMode="decimal"
-                    min="0"
-                    step="0.01"
                     value={r.amount}
                     className={'num' + (errors[`amount-${r.id}`] ? ' invalid' : '')}
-                    onChange={(e) => setReceipt(r.id, { amount: e.target.value })}
+                    onChange={(e) => setReceipt(r.id, { amount: numText(e.target.value) })}
                     placeholder="0.00"
                   />
                 </td>
@@ -153,7 +155,7 @@ export default function CaseForm({ shops, initial, onSave, onCancel }) {
         <div className="grid3">
           <label>
             จำนวนเงินที่ชำระเงินสด (บาท)
-            <input type="number" inputMode="decimal" min="0" step="1" value={c.cashAmount} onChange={(e) => set({ cashAmount: e.target.value })} placeholder="เว้นว่างถ้าไม่มี" className="num" />
+            <input type="text" inputMode="decimal" value={c.cashAmount} onChange={(e) => set({ cashAmount: numText(e.target.value) })} placeholder="เว้นว่างถ้าไม่มี" className="num" />
           </label>
           <label className="span2">
             เหตุผลที่ชำระด้วยเงินสด
@@ -195,7 +197,7 @@ export default function CaseForm({ shops, initial, onSave, onCancel }) {
             </label>
             <label>
               ชั่วโมงที่เพิ่ม
-              <input type="number" min="0" step="0.5" value={c.the1.hours} onChange={(e) => setThe1({ hours: e.target.value })} className={'num' + (errors.the1Hours ? ' invalid' : '')} />
+              <input type="text" inputMode="decimal" value={c.the1.hours} onChange={(e) => setThe1({ hours: numText(e.target.value) })} className={'num' + (errors.the1Hours ? ' invalid' : '')} />
             </label>
           </div>
         )}
