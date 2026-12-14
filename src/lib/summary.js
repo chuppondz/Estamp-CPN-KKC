@@ -33,15 +33,16 @@ export function summarize(cases, cash = [], the1 = []) {
 
   const byReason = new Map()
   for (const c of cash) {
-    // Keep each user-specified 'อื่นๆ' detail distinct in the dashboard summary.
-    // Older records without a note continue to display simply as 'อื่นๆ'.
-    const note = c.reason === 'อื่นๆ' ? (c.reasonNote || '').trim() : ''
-    const label = c.reason === 'อื่นๆ' && note ? `อื่นๆ: ${note}` : (c.reason || '(ไม่ระบุ)')
-    const key = c.reason === 'อื่นๆ' ? `อื่นๆ::${note}` : label
-    const r = byReason.get(key) || { reason: label, count: 0, amount: 0 }
+    const baseReason = c.reason || '(ไม่ระบุ)'
+    // Show the detail entered when the user selects "อื่นๆ".
+    // Group records only when both the reason and its detail are the same.
+    const note = baseReason === 'อื่นๆ' ? String(c.reasonNote || '').trim() : ''
+    const displayReason = note ? `อื่นๆ: ${note}` : baseReason
+    const k = displayReason
+    const r = byReason.get(k) || { reason: displayReason, count: 0, amount: 0 }
     r.count += 1
     r.amount += Number(c.amount) || 0
-    byReason.set(key, r)
+    byReason.set(k, r)
   }
 
   return {
